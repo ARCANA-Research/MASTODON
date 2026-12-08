@@ -1,0 +1,130 @@
+# Memory Array Simulation Testbed for Organization, Data, Operations, and Networks (MASTODON)
+
+Source code for artifacts used in the following paper:
+>A. Tyagi, M. S. Q. Truong, R. Wong, Y. Sun, D. Xiong, S. Ghose.
+>"**Cross-Stack Design Considerations for Viable In-Memory Computing Architectures Using the MASTODON Simulator**".
+>_International Symposium on High-Performance Computer Architecture_ (HPCA), March 2027.
+
+## Overview
+
+We are releasing a set of artifacts that evaluate _processing-using-memory_ (PUM) architectures across the stack, from the reliability and operating voltages of PUM operations at the circuit level to the performance of PUM applications at the architecture level.
+
+The first artifact, **MASTODON**, is a cycle-accurate architecture simulator for PUM.
+For inputs, MASTODON takes in
+(1) a configuration file that sets the PUM architecture, including the number of lanes (datapaths), the array size, the logic family, and the latencies of the control path and the interconnect; and
+(2) a PUM program, which is transformed and expanded into PUM instructions by the provided ezpim advanced assembler.
+For reproducibility, we include Python scripts that reproduce Figures 15, 16, and 17 from our HPCA 2027 paper. For each figure, a Python script builds the simulator, runs all the configurations, and writes the number of simulated cycles and the control path activity to CSV files. We use MASTODON to evaluate how the issue width limits the performance of PUM instructions (Figure 15) and of nine PUM applications (Figure 16).
+
+The second artifact, **MASTODON-BottomStack**, is a custom transient-level simulator for memory devices capable of PUM.
+We provide device models for six memory devices: three ReRAM, two MTJ, and one PCM model.
+For inputs, MASTODON-BottomStack takes in
+(1) the device model to simulate, which is selected when the simulator is compiled, and
+(2) a configuration file that sets the array size, wire resistance, operating voltages, device variation, and simulation time step.
+For reproducibility, we include Python scripts that reproduce Figures 7, 8, 10a, and 17 from our HPCA 2027 paper. For each figure, a Python script compiles the simulator with the required device models, runs all the configurations in parallel, and writes the results to CSV files. We use MASTODON-BottomStack to find the minimum operating voltage of OSCAR and MAGIC NOR across array sizes and wire resistances (Figures 7 and 8), and to
+evaluate the bit error rate (BER) of OSCAR NOR with dynamic voltage tuning (Figure 10a).
+
+## Tested Environment & Dependencies
+
+**Hardware.**
+An x86-64 machine with at least 16 cores is recommended, since most scripts run several simulations in parallel:
+ten for Figures 7 and 8 (one per wire resistance), one per core for Figure 15, seven for Figure 16, and 16 for Figure 17.
+Figure 10a runs one simulation at a time.
+Each Figure 16 simulation uses up to 28 GB of memory, so this script needs about 200 GB of RAM.
+
+**Software.**
+The provided Dockerfile builds an Ubuntu 22.04 image with all other dependencies:
+CMake 3.22, clang++ 14, GNU Make 4.3, Bash 5.1, Python 3.10, and Matplotlib 3.10.
+The only requirement on the host is Docker.
+
+**Setup.**
+Each script compiles the simulator it needs, so the only installation step is to set up the Docker container.
+From the root of this repository, build the image:
+
+```bash
+docker build -t mastodon-ae .
+```
+
+Start a container with the repository mounted at `/home`.
+The container runs in the background, so simulations keep running after the terminal is closed:
+
+```bash
+docker run -dit --name mastodon-ae -v "$(pwd)":/home -w /home mastodon-ae
+```
+
+Then open a shell in the container, from which all the commands below are run:
+
+```bash
+docker exec -it mastodon-ae bash
+```
+
+## Directory Structure
+
+```
+.
+├── Dockerfile               Software environment for the artifact
+├── MASTODON-BottomStack/    Circuit-level PUM simulator
+│   ├── src/, include/       Simulator and device models
+│   ├── experiments/         One program per experiment (minimum OSCAR/MAGIC voltage,
+│   │                        dynamic voltage tuning, OSCAR NOR energy)
+│   └── config/              Configuration files for each experiment
+├── MASTODON/                Architecture-level PUM simulator
+│   ├── src/, main.cpp       Simulator
+│   ├── programs/            PUM programs for Figures 15, 16, and 17
+│   ├── configs/             Configuration files for Figures 15, 16, and 17
+│   └── scripts/             Shell scripts that run the MASTODON simulations
+├── scripts/                 One Python script per figure
+├── results/                 CSV files written by the scripts (created on first run)
+└── figures/                 Figures written by the scripts (created on first run)
+```
+
+The raw MASTODON simulation outputs are written to `MASTODON/MASTODON_PAPER_OUTPUT/`.
+
+## Reproducing HPCA 2027 Paper Experiments
+
+Each figure is generated by one Python script in `scripts/`.
+All commands are run from `/home` inside the container.
+The scripts are independent of each other and can be run in any order.
+
+| Figure | Command | Artifact | Output (`results/` and `figures/`) |
+|---|---|---|---|
+| 7 | `python3 scripts/plot_figure7.py` | MASTODON-BottomStack | `figure_7.png`, `<device>_min_V_OSCAR.csv` |
+| 8 | `python3 scripts/plot_figure8.py` | MASTODON-BottomStack | `figure_8.png`, `<device>_min_V_MAGIC.csv` |
+| 10a | `python3 scripts/plot_figure10a.py all` | MASTODON-BottomStack | `figure_10a.png`, `figure_10a_total_BER.csv` |
+| 15 | `python3 scripts/plot_figure15.py` | MASTODON | `figure_15.png`, `figure_15a.csv` (ADD), `figure_15b.csv` (DIV) |
+| 16a | `python3 scripts/plot_figure16a.py` | MASTODON | `figure_16a.png`, `figure_16a.csv` |
+| 16b | `python3 scripts/plot_figure16b.py` | MASTODON | `figure_16b.png`, `figure_16b.csv` |
+| 17 | `python3 scripts/plot_figure17.py both` | Both | `figure_17.png`, `figure_17a_OSCAR_NOR_energies.csv`, `figure_17b_OSCAR_NOR_energies.csv`, `figure_17_pareto_points.csv` |
+
+**Figure 7: Minimum Operating Voltage for OSCAR NOR.**
+For each device, MASTODON-BottomStack finds the minimum operating voltage for OSCAR NOR for every array size and wire resistance.
+
+**Figure 8: Minimum Operating Voltage for MAGIC NOR.**
+For each MTJ device, MASTODON-BottomStack finds the minimum operating voltage for MAGIC NOR for every array size and wire resistance.
+
+**Figure 10a: BER With Dynamic Voltage Tuning.**
+MASTODON-BottomStack computes the BER of OSCAR NOR on `Commercial_ReRAM_C` for every subarray size and device variation.
+In the paper, we simulate one million devices for each configuration.
+To reduce the simulation time, the script simulates 10,000 devices instead.
+Wherever the BER is above 10<sup>-4</sup>, it matches the paper to within 10%.
+Below that, 10,000 devices see only a few errors, so the BER depends on which devices are sampled and can change with the compiler and platform.
+
+**Figure 15: Latency of PUM Instructions.**
+MASTODON simulates ADD and DIV for every power-of-two number of lanes and issue width from 1 to 512.
+Figure 15a shows ADD and Figure 15b shows DIV.
+
+**Figure 16: PUM Applications.**
+MASTODON simulates nine applications at issue widths from 4 to 128.
+Figure 16a shows the execution cycles of all nine applications, and Figure 16b shows the control path and datapath activity of GREYSCALE.
+Generating Figure 16 takes approximately 48 hours.
+The simulations run in the background, so they continue if the terminal is closed.
+Running the script again waits for the simulations that are still running and then plots the figure.
+Since Figure 16a simulates every application, run it first: the script for Figure 16b then reuses its GREYSCALE results.
+
+**Figure 17: Cross-Stack Pareto Fronts.**
+MASTODON simulates 2<sup>20</sup> element-wise ADDs on each array size from 32×32 to 4096×4096, and MASTODON-BottomStack computes the energy of OSCAR NOR on `Academic_MTJ_B` and `Commercial_ReRAM_C` for the idealistic and the realistic assumption.
+The script combines both into the Pareto fronts.
+The argument selects the part of the figure to generate: `part_a` for Figure 17a (idealistic assumption), `part_b` for Figure 17b (realistic assumption), or `both` for both parts.
+
+**Re-plotting Without Re-Simulating.**
+To plot a figure again from results that already exist, run the script with `--plot-only` for Figures 7, 8, and 10a; and with `--no-traces` for Figures 15 and 16a.
+The scripts for Figures 15 and 16 simulate only the configurations whose results are missing, so running them again after all simulations have finished only plots the figure.

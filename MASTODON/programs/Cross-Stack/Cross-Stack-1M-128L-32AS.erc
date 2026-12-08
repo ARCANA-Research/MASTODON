@@ -1,0 +1,14 @@
+// Add Kernel that performs 2^20 ADD operations
+// Array size = 32
+
+// 2^20/32/128 = 256 ADD
+
+for (lane = 0; lane < 128; lane += 1)
+COMPUTE [lane] 0
+endfor
+for (ic= 0; ic < 256; ic += 1)
+ADD 0 1 2
+endfor
+COMPUTE_DONE
+FLUSH
+EOF

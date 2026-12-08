@@ -1,0 +1,18 @@
+# This CITATION.cff file was generated with cffinit.
+# Visit https://bit.ly/cffinit to generate yours today!
+
+cff-version: 1.2.0
+title: 'MASTODON: HPCA 2027 Artifacts'
+message: >-
+  If you use this software, please cite it using the
+  metadata from this file.
+type: software
+authors:
+  - name: ARCANA Research Group at the University of Illinois
+    website: 'https://arcana.cs.illinois.edu/'
+    email: ghose@illinois.edu
+identifiers:
+  - type: url
+    value: 'https://github.com/ARCANA-Research/MASTODON/'
+url: 'https://github.com/ARCANA-Research/MASTODON/'
+license: MIT

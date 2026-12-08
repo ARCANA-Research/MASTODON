@@ -1,0 +1,28 @@
+**/.DS_Store
+.vscode/
+
+# Python
+__pycache__/
+
+/results/
+/figures/
+**/MASTODON_PAPER_OUTPUT/
+
+# MASTODON-BottomStack
+/MASTODON-BottomStack/build/
+
+# MASTODON
+**/CMakeCache.txt
+**/CMakeFiles/
+**/cmake_install.cmake
+**/compile_commands.json
+/MASTODON/Makefile
+/MASTODON/src/bottom/Makefile
+/MASTODON/src/data_movement/Makefile
+/MASTODON/src/middle-racer/Makefile
+/MASTODON/src/top/Makefile
+*.so
+*.a
+*.o
+bin/
+**/*.rc

@@ -1,0 +1,9 @@
+// Simple SUB Kernel 
+
+for (lane = 0; lane < 512; lane += 1)
+COMPUTE [lane] 0
+endfor
+SUB 0 1 1
+COMPUTE_DONE
+FLUSH
+EOF

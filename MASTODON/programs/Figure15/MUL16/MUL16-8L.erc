@@ -1,0 +1,9 @@
+// Simple MUL Kernel 
+
+for (lane = 0; lane < 8; lane += 1)
+COMPUTE [lane] 0
+endfor
+MUL16 0 1 1
+COMPUTE_DONE
+FLUSH
+EOF

@@ -1,0 +1,9 @@
+// Simple Add Kernel 
+
+for (lane = 0; lane < 1; lane += 1)
+COMPUTE [lane] 0
+endfor
+ADD 0 1 1
+COMPUTE_DONE
+FLUSH
+EOF

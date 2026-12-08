@@ -1,0 +1,34 @@
+cmake_minimum_required( VERSION 3.18)
+
+set(CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED True)
+set(CMAKE_CXX_FLAGS_INIT "-g")
+
+project(
+   	sst-mastodon-wrapper
+    VERSION 1.0
+    LANGUAGES CXX)
+
+set(SST_WRAP_HEADERS mpi_server.h node_event.h node_racer_wrapper.h node_request.h)
+set(SST_WRAP_SRC mpi_server.cpp node_racer_wrapper.cpp)
+
+set(CMAKE_BINARY_DIR ${CMAKE_SOURCE_DIR}/bin)
+set(EXECUTABLE_OUTPUT_PATH ${CMAKE_BINARY_DIR})
+
+if(NOT NOSST)
+include_directories(${SST_INCLUDE_DIRS})
+include_directories(${SST_ELEMENTS_DIRS})
+else()
+endif()
+
+#Final Exec.
+add_library(sst-mastodon-wrapper SHARED ${SST_WRAP_SRC} ${SST_WRAP_HEADERS} )
+
+#Print Varaibles 
+include(CMakePrintHelpers)
+message(Build SST-Mastodon Wrapper)
+cmake_print_variables(SST_INCLUDE_DIRS)
+cmake_print_variables(SST_ELEMENTS_DIRS)
+
+#Linking
+target_link_libraries(sst-mastodon-wrapper)
